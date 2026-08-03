@@ -1,0 +1,14 @@
+RynixRtpq - RTP Queue plugin for Paper / Spigot / Folia
+Copyright (c) RinZz / Rynix Studio. All rights reserved.
+
+This patched version (v2.1.1-patched) contains bug fixes and code cleanup
+performed on the original release. All credit for the original
+implementation belongs to the original author.
+
+Permission is granted to use, modify, and distribute this software for
+personal and server use, provided that the above copyright notice and
+this permission notice appear in all copies.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND,
+EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF
+MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.

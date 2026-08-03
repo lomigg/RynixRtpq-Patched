@@ -1,0 +1,52 @@
+name: RynixRtpq
+version: '2.1.1-patched'
+main: com.rynix.rtpq.RynixRtpqPlugin
+api-version: '1.16'
+author: RinZz
+authors: [RinZz]
+description: RTPQ Queue - 2 players same location. Java 21-25, MC 1.8-1.21.5+, Folia supported.
+website: https://rynix.studio
+folia-supported: true
+prefix: RynixRtpq
+
+commands:
+  rtpq:
+    description: Open RTPQ Queue GUI
+    usage: /rtpq
+    aliases: [rtp, randomtp, wild, rtpduo, mchashqueue, rynixrtpq]
+  rtpqueue:
+    description: Open RTPQ Queue GUI + Admin
+    usage: /rtpqueue <gui|reload|clear|list>
+    aliases: [rtpqadmin, rrtp, rtpqgui]
+
+permissions:
+  rynixrtpq.use:
+    default: true
+  rynixrtpq.duo:
+    default: true
+  rynixrtpq.gui:
+    default: true
+  rynixrtpq.bypass.cooldown:
+    default: op
+  rynixrtpq.bypass.queue:
+    default: op
+  rynixrtpq.admin:
+    default: op
+  rynixrtpq.admin.*:
+    default: op
+    children:
+      rynixrtpq.admin: true
+      rynixrtpq.bypass.cooldown: true
+      rynixrtpq.bypass.queue: true
+  rtpqueue.use:
+    default: true
+  rtpqueue.gui:
+    default: true
+  rtpqueue.admin:
+    default: op
+  rtpq.use:
+    default: true
+  rtpq.duo:
+    default: true
+  mchashqueue.use:
+    default: true
