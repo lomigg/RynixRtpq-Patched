@@ -110,9 +110,7 @@ extends JavaPlugin {
         this.getServer().getPluginManager().registerEvents((Listener)new PlayerListener(this), (Plugin)this);
         this.getServer().getPluginManager().registerEvents((Listener)new GUIListener(this, this.gui, this.worldMenuGUI, this.inviteMenuGUI), (Plugin)this);
         this.queueManager.startQueueTask();
-        LoggerUtil.info("Enabled. Duo size: " + this.configManager.getDuoSize()
-                + " | Worlds: " + this.configManager.getWorldConfigs().size()
-                + " | Commands: /rtpq, /rtpqueue");
+        LoggerUtil.info("Enabled. Queue size: " + this.configManager.getDuoSize() + " | Worlds: " + this.configManager.getWorldConfigs().size() + " | Commands: /rtpq, /rtpqueue");
     }
 
     public void onDisable() {

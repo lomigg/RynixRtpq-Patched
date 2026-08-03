@@ -133,7 +133,6 @@ public class InviteManager {
 
     public boolean acceptInvite(Player accepter, String inviterName) {
         QueuedPlayer inviterQueued;
-        String world;
         Player inviter = Bukkit.getPlayer((String)inviterName);
         if (inviter == null) {
             ChatUtil.send((CommandSender)accepter, this.plugin.getConfigManager().getMessage("non-player"));
@@ -147,15 +146,11 @@ public class InviteManager {
         if (map != null) {
             map.remove(accepter.getUniqueId());
         }
-        String string = world = (inviterQueued = this.plugin.getQueueManager().getQueuedPlayer(inviter.getUniqueId())) != null ? inviterQueued.getWorldName() : this.plugin.getConfigManager().getWorldDefault();
+        String world = (inviterQueued = this.plugin.getQueueManager().getQueuedPlayer(inviter.getUniqueId())) != null ? inviterQueued.getWorldName() : this.plugin.getConfigManager().getWorldDefault();
+        String string = world;
         if (!this.plugin.getQueueManager().isInQueue(accepter.getUniqueId())) {
-            // Fixed: previously bypassed both cooldown and queue-size checks by calling
-            // addToQueue directly. addToQueue already enforces both, so a failed add
-            // (e.g. queue full, on cooldown) must abort the accept flow rather than
-            // fall through to send the "accepter joined" message to the inviter.
             boolean added = this.plugin.getQueueManager().addToQueue(accepter, world);
             if (!added) {
-                // addToQueue already sent the appropriate error message to the accepter.
                 return false;
             }
             ChatUtil.send((CommandSender)accepter, this.plugin.getConfigManager().getMessage("join"));

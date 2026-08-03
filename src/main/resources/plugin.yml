@@ -1,5 +1,5 @@
 name: RynixRtpq
-version: '2.1.1-patched'
+version: '2.1.2-patched'
 main: com.rynix.rtpq.RynixRtpqPlugin
 api-version: '1.16'
 author: RinZz

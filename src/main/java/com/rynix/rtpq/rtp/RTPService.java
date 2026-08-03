@@ -63,15 +63,68 @@ public class RTPService {
         }
         ConfigManager.WorldConfig finalWc = wc;
         World finalWorld = world;
-        this.plugin.getScheduler().runAsync((Plugin)this.plugin, () -> {
-            Location loc = this.findSafeLocationSync(finalWorld, finalWc);
-            if (loc != null) {
-                this.loadChunkAndComplete(finalWorld, loc, finalWc, future);
-            } else {
-                future.complete(null);
-            }
-        });
+        this.plugin.getScheduler().runAsync((Plugin)this.plugin, () -> this.tryFindSafeLocationWithRetry(finalWorld, finalWc, future, 0));
         return future;
+    }
+
+    private void tryFindSafeLocationWithRetry(World world, ConfigManager.WorldConfig wc, CompletableFuture<Location> future, int attempt) {
+        if (attempt >= wc.maxAttempts) {
+            future.complete(null);
+            return;
+        }
+        Location candidate = this.pickRandomLocation(world, wc);
+        if (candidate == null) {
+            this.plugin.getScheduler().runAsync((Plugin)this.plugin, () -> this.tryFindSafeLocationWithRetry(world, wc, future, attempt + 1));
+            return;
+        }
+        LoggerUtil.debug("RTP attempt " + (attempt + 1) + "/" + wc.maxAttempts + " for " + wc.name + " at " + candidate.getBlockX() + "," + candidate.getBlockY() + "," + candidate.getBlockZ(), this.configManager.isDebug());
+        try {
+            ((CompletableFuture)world.getChunkAtAsync(candidate).thenAccept(chunk -> {
+                Location safe = this.getHighestSafeY(world, candidate.getBlockX(), candidate.getBlockZ(), candidate.getBlockY(), wc);
+                if (safe != null) {
+                    this.plugin.getScheduler().runAtLocation((Plugin)this.plugin, safe, () -> future.complete(safe));
+                } else {
+                    this.plugin.getScheduler().runAsync((Plugin)this.plugin, () -> this.tryFindSafeLocationWithRetry(world, wc, future, attempt + 1));
+                }
+            })).exceptionally(ex -> {
+                this.plugin.getScheduler().runAsync((Plugin)this.plugin, () -> this.tryFindSafeLocationWithRetry(world, wc, future, attempt + 1));
+                return null;
+            });
+        }
+        catch (NoSuchMethodError | UnsupportedOperationException e) {
+            try {
+                Location safe = this.getHighestSafeY(world, candidate.getBlockX(), candidate.getBlockZ(), candidate.getBlockY(), wc);
+                if (safe != null) {
+                    this.plugin.getScheduler().runAtLocation((Plugin)this.plugin, safe, () -> future.complete(safe));
+                }
+                this.plugin.getScheduler().runAsync((Plugin)this.plugin, () -> this.tryFindSafeLocationWithRetry(world, wc, future, attempt + 1));
+            }
+            catch (Exception ex2) {
+                this.plugin.getScheduler().runAsync((Plugin)this.plugin, () -> this.tryFindSafeLocationWithRetry(world, wc, future, attempt + 1));
+            }
+        }
+        catch (Exception ex2) {
+            this.plugin.getScheduler().runAsync((Plugin)this.plugin, () -> this.tryFindSafeLocationWithRetry(world, wc, future, attempt + 1));
+        }
+    }
+
+    private Location pickRandomLocation(World world, ConfigManager.WorldConfig wc) {
+        int cfgMaxY;
+        ThreadLocalRandom random = ThreadLocalRandom.current();
+        int minRadius = wc.minRadius;
+        int maxRadius = wc.maxRadius;
+        int radiusDelta = Math.max(1, maxRadius - minRadius);
+        double angle = random.nextDouble() * 2.0 * Math.PI;
+        double radius = (double)minRadius + random.nextDouble() * (double)radiusDelta;
+        int x = wc.centerX + (int)(radius * Math.cos(angle));
+        int z = wc.centerZ + (int)(radius * Math.sin(angle));
+        int cfgMinY = Math.max(wc.minY, world.getMinHeight());
+        if (cfgMinY > (cfgMaxY = Math.min(wc.maxY, world.getMaxHeight() - 2))) {
+            cfgMinY = world.getMinHeight();
+            cfgMaxY = world.getMaxHeight() - 2;
+        }
+        int y = random.nextInt(cfgMinY, cfgMaxY + 1);
+        return new Location(world, (double)x + 0.5, (double)y, (double)z + 0.5);
     }
 
     private void loadChunkAndComplete(World world, Location loc, ConfigManager.WorldConfig wc, CompletableFuture<Location> future) {
@@ -97,39 +150,7 @@ public class RTPService {
     }
 
     private Location findSafeLocationSync(World world, ConfigManager.WorldConfig wc) {
-        ThreadLocalRandom random = ThreadLocalRandom.current();
-        int maxAttempts = wc.maxAttempts;
-        int minRadius = wc.minRadius;
-        int maxRadius = wc.maxRadius;
-        int centerX = wc.centerX;
-        int centerZ = wc.centerZ;
-        // Clamp Y range to world height bounds (defensive)
-        int worldMinY = world.getMinHeight();
-        int worldMaxY = world.getMaxHeight() - 2;
-        int cfgMinY = Math.max(wc.minY, worldMinY);
-        int cfgMaxY = Math.min(wc.maxY, worldMaxY);
-        if (cfgMinY > cfgMaxY) {
-            // Invalid Y range — bail to world bounds
-            cfgMinY = worldMinY;
-            cfgMaxY = worldMaxY;
-        }
-        for (int attempt = 0; attempt < maxAttempts; ++attempt) {
-            double angle = random.nextDouble() * 2.0 * Math.PI;
-            int radiusDelta = Math.max(1, maxRadius - minRadius);
-            double radius = (double) minRadius + random.nextDouble() * (double) radiusDelta;
-            int x = centerX + (int)(radius * Math.cos(angle));
-            int z = centerZ + (int)(radius * Math.sin(angle));
-            int y = random.nextInt(cfgMinY, cfgMaxY + 1);
-            Location loc = new Location(world, (double) x + 0.5, (double) y, (double) z + 0.5);
-            LoggerUtil.debug("Attempt " + (attempt + 1) + "/" + maxAttempts + " for " + wc.name + " at " + x + "," + y + "," + z, this.configManager.isDebug());
-            // Properly verify the location is safe before returning.
-            // Previously this returned the first random location unconditionally,
-            // silently bypassing the configured `attempts` retry count.
-            if (this.isSafeLocation(loc, wc)) {
-                return loc;
-            }
-        }
-        return null;
+        return this.pickRandomLocation(world, wc);
     }
 
     private Location getHighestSafeY(World world, int x, int z, int startY, ConfigManager.WorldConfig wc) {
@@ -302,16 +323,10 @@ public class RTPService {
                 });
             });
         })).exceptionally(ex -> {
-            String msg = (ex instanceof Throwable) ? ((Throwable) ex).getMessage() : String.valueOf(ex);
+            String msg = ex instanceof Throwable ? ((Throwable)ex).getMessage() : String.valueOf(ex);
             this.plugin.getScheduler().runForEntity((Plugin)this.plugin, (Entity)player, () -> ChatUtil.send((CommandSender)player, "&cL\u1ed7i RTPQ: " + msg));
             return null;
         });
-    }
-
-    private void teleportWithRetryLogError(Player player, Throwable ex) {
-        String msg = ex == null ? "unknown error" : ex.getMessage();
-        this.plugin.getScheduler().runForEntity((Plugin) this.plugin, (Entity) player,
-                () -> ChatUtil.send((CommandSender) player, "&cL\u1ed7i RTPQ: " + msg));
     }
 
     public void teleportDuoWithRetry(List<Player> players, String worldName, Runnable onSuccess, Runnable onFail) {
@@ -350,7 +365,7 @@ public class RTPService {
             return;
         }
         for (Player p : players) {
-            ChatUtil.send((CommandSender)p, "&a\u0110ang t\u00ecm v\u1ecb tr\u00ed an to\u00e0n cho " + players.size() + " ng\u01b0\u1ed1i...");
+            ChatUtil.send((CommandSender)p, "&a\u0110ang t\u00ecm v\u1ecb tr\u00ed an to\u00e0n cho " + players.size() + " ng\u01b0\u1eddi...");
         }
         ((CompletableFuture)this.findSafeLocationAsync(finalWc.name).thenAccept(location -> {
             if (location == null) {
@@ -401,7 +416,7 @@ public class RTPService {
                 }
             });
         })).exceptionally(ex -> {
-            String msg = (ex instanceof Throwable) ? ((Throwable) ex).getMessage() : String.valueOf(ex);
+            String msg = ex instanceof Throwable ? ((Throwable)ex).getMessage() : String.valueOf(ex);
             for (Player p : players) {
                 this.plugin.getScheduler().runForEntity((Plugin)this.plugin, (Entity)p, () -> ChatUtil.send((CommandSender)p, "&cL\u1ed7i RTPQ: " + msg));
             }

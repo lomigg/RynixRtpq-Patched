@@ -79,6 +79,7 @@ public class ConfigManager {
 
     public void load() {
         ConfigurationSection oldWorlds;
+        ConfigurationSection ws;
         this.plugin.saveDefaultConfig();
         this.plugin.reloadConfig();
         this.config = this.plugin.getConfig();
@@ -91,8 +92,6 @@ public class ConfigManager {
         this.queueInviteCooldown = Math.max(0, this.config.getInt("queue.invite-cooldown", 60));
         this.worldDefault = this.config.getString("queue.world-default", this.config.getString("rtp.default-world", "world"));
         this.damagedCancel = this.config.getBoolean("queue.damaged-cancel", true);
-        // Validate delay-between-teleports: 0 would crash runTaskTimer (period <= 0).
-        // Force minimum 1 second.
         this.delayBetweenTeleports = Math.max(1, this.config.getInt("queue.delay-between-teleports", 3));
         this.maxQueueSize = Math.max(1, this.config.getInt("queue.max-queue-size", 100));
         this.duoEnabled = this.config.getBoolean("duo.enabled", true);
@@ -104,7 +103,8 @@ public class ConfigManager {
         ConfigurationSection listWorld = this.config.getConfigurationSection("list-world");
         if (listWorld != null) {
             for (Object wName : listWorld.getKeys(false)) {
-                ConfigurationSection ws = listWorld.getConfigurationSection((String)wName);
+                int maxY;
+                ws = listWorld.getConfigurationSection((String)wName);
                 if (ws == null) continue;
                 int require = Math.max(1, ws.getInt("require", this.duoSize));
                 int interval = Math.max(0, ws.getInt("interval", this.delayBetweenTeleports));
@@ -118,38 +118,36 @@ public class ConfigManager {
                 }
                 int radius = Math.max(1, ws.getInt("radius", 500));
                 int minRadius = ws.getInt("min-radius", 50);
-                // Guard against min-radius > radius which would throw IllegalArgumentException
-                // in ThreadLocalRandom.nextDouble(origin, bound).
                 if (minRadius > radius) {
-                    plugin.getLogger().warning("[RynixRtpq] World '" + wName + "': min-radius (" + minRadius
-                            + ") is greater than radius (" + radius + "); clamping min-radius to radius.");
+                    this.plugin.getLogger().warning("[RynixRtpq] World '" + String.valueOf(wName) + "': min-radius (" + minRadius + ") > radius (" + radius + "); clamping min-radius to radius.");
                     minRadius = radius;
                 }
-                if (minRadius < 0) minRadius = 0;
+                if (minRadius < 0) {
+                    minRadius = 0;
+                }
                 int attempts = Math.max(1, ws.getInt("attempts", 20));
                 int minY = ws.getInt("min-y", 62);
-                int maxY = ws.getInt("max-y", 200);
-                // Guard against minY > maxY which would throw in ThreadLocalRandom.nextInt(origin, bound).
-                if (minY > maxY) {
-                    plugin.getLogger().warning("[RynixRtpq] World '" + wName + "': min-y (" + minY
-                            + ") is greater than max-y (" + maxY + "); swapping values.");
-                    int tmp = minY; minY = maxY; maxY = tmp;
+                if (minY > (maxY = ws.getInt("max-y", 200))) {
+                    this.plugin.getLogger().warning("[RynixRtpq] World '" + String.valueOf(wName) + "': min-y (" + minY + ") > max-y (" + maxY + "); swapping values.");
+                    int tmp = minY;
+                    minY = maxY;
+                    maxY = tmp;
                 }
-                List<String> unsafe = ws.getStringList("unsafe-block");
+                List unsafe = ws.getStringList("unsafe-block");
                 HashSet<String> unsafeSet = new HashSet<String>();
                 for (String s : unsafe) {
                     unsafeSet.add(s.toUpperCase());
                 }
-                WorldConfig wc = new WorldConfig((String)wName, true, cx, cz, minRadius, radius, minY, maxY, attempts, require, interval, safe, (Set<String>)unsafeSet);
+                WorldConfig wc = new WorldConfig((String)wName, true, cx, cz, minRadius, radius, minY, maxY, attempts, require, interval, safe, unsafeSet);
                 this.worldConfigs.put(((String)wName).toLowerCase(), wc);
             }
         }
         if (this.worldConfigs.isEmpty() && (oldWorlds = this.config.getConfigurationSection("rtp.worlds")) != null) {
-            for (String wName : oldWorlds.getKeys(false)) {
-                ConfigurationSection ws = oldWorlds.getConfigurationSection(wName);
+            for (Object wName : oldWorlds.getKeys(false)) {
+                ws = oldWorlds.getConfigurationSection(wName);
                 if (ws == null) continue;
-                WorldConfig wc = new WorldConfig(wName, ws.getBoolean("enabled", true), ws.getInt("center-x", 0), ws.getInt("center-z", 0), ws.getInt("min-radius", 50), ws.getInt("max-radius", 500), ws.getInt("min-y", 62), ws.getInt("max-y", 200), ws.getInt("max-attempts", 20), this.duoSize, this.delayBetweenTeleports, true, Set.of("WATER", "LAVA"));
-                this.worldConfigs.put(wName.toLowerCase(), wc);
+                WorldConfig wc = new WorldConfig((String)wName, ws.getBoolean("enabled", true), ws.getInt("center-x", 0), ws.getInt("center-z", 0), ws.getInt("min-radius", 50), ws.getInt("max-radius", 500), ws.getInt("min-y", 62), ws.getInt("max-y", 200), ws.getInt("max-attempts", 20), this.duoSize, this.delayBetweenTeleports, true, Set.of("WATER", "LAVA"));
+                this.worldConfigs.put(((String)wName).toLowerCase(), wc);
             }
         }
         this.menuTitle = this.config.getString("menu.title", this.config.getString("gui.title", "&8\u25cf &bRynixRtpq &8| &dDUO Queue &8\u25cf"));
@@ -302,8 +300,6 @@ public class ConfigManager {
     }
 
     public int getDuoSoloAfterSeconds() {
-        // Previously hardcoded to 0, silently disabling the
-        // duo.solo-after-seconds feature declared in config.yml.
         return this.duoSoloAfterSeconds;
     }
 

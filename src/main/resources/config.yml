@@ -1,5 +1,4 @@
-# RynixRtpq - RTPQ Queue configuration
-# Java 21-25, Minecraft 1.8-1.21.5+, Folia supported.
+
 
 queue:
   hash: "/rtpqueue"
@@ -10,7 +9,6 @@ queue:
   invite-cooldown: 60
   world-default: world
   damaged-cancel: true
-  # Minimum 1 second. Setting to 0 will be clamped to 1 to avoid scheduler crash.
   delay-between-teleports: 3
   max-queue-size: 100
   priority-system: true
@@ -21,8 +19,6 @@ duo:
   size: 2
   same-location: true
   spread-distance: 2
-  # If a player waits this many seconds without a match, they are teleported solo.
-  # Set to 0 to disable solo fallback.
   solo-after-seconds: 60
 
 list-world:
@@ -58,7 +54,7 @@ list-world:
       - LAVA
       - FIRE
 
-# Main queue GUI opened by /rtpq and /rtpqueue
+# RynixRtpq uses this menu for /rtpq and /rtpqueue command - 2 players same spot
 menu:
   title: "&8● &bRynixRtpq &8| &dRTPQ Queue &8●"
   size: 27
@@ -85,6 +81,7 @@ menu:
       - "&7World: &e{world}"
       - ""
       - "&aClick để tham gia!"
+      
     slot: 16
   world:
     material: GRASS_BLOCK
@@ -95,6 +92,7 @@ menu:
       - ""
       - "&7Center: &e{x}, {z}"
       - "&7Radius: &e{radius}"
+      - "&8RynixRtpq"
     slot: 12
   queue:
     material: BOOK
@@ -104,7 +102,8 @@ menu:
       - "&7Cần: &e{need} người để RTPQ"
       - "&7Delay: &e{interval}s"
       - ""
-      - "&7Chế độ: &dRTPQ - 2 người 1 chỗ"
+      - "&7Chế độ: &dRTPQ 2 người 1 chỗ"
+      - 
     slot: 13
   invite:
     material: NETHER_STAR
@@ -117,6 +116,7 @@ menu:
       - ""
       - "&eClick để mở danh sách!"
     slot: 14
+  # Extra RTPQ info
   duo-info:
     material: MAGENTA_BED
     display_name: "&d&lRTPQ MODE &7| &a2 Players 1 Spot"
@@ -143,6 +143,7 @@ world-menu:
       - "&7Center: &e{x}, {z}"
       - "&7Radius: &e{radius}"
       - "&7Require: &e{require} người"
+      
     slot: 0
     # Will auto generate other worlds 1,2,3...
 
@@ -210,7 +211,7 @@ message:
   wait: "&eBạn phải đợi &f{time}s &enữa mới mời được!"
   time-out: "⏰ &cLời mời đã hết hạn!"
   cooldown: "&cBạn đang cooldown &e{time}s!"
-  duo-teleported: "&a&lRTPQ! &7Bạn và &e{partners} &7đã tele cùng nhau tại &e{world}"
+  duo-teleported: "&a&lRTPQ! &7Bạn và &e{partners} &7đã tele cùng nhau tại &e{world} &8| &bRynixRtpq"
   queue-full: "&cHàng đợi đầy! Max {max}"
   damaged-cancel: "&cBạn bị tấn công nên đã rời khỏi hàng đợi!"
 
@@ -220,7 +221,7 @@ settings:
   folia-check-on-startup: true
   prefix-raw: "[RynixRtpq] "
 
-# Legacy keys kept for backward compatibility - auto converted
+# Legacy for our previous config - auto converted
 rtp:
   default-world: world
   invulnerability:

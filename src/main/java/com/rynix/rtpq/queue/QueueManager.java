@@ -48,9 +48,6 @@ public class QueueManager {
     private final Map<UUID, Long> invulnerablePlayers = new ConcurrentHashMap<UUID, Long>();
     private final Map<UUID, BossBar> bossBars = new ConcurrentHashMap<UUID, BossBar>();
     private final Map<String, Integer> teleportCountdowns = new ConcurrentHashMap<String, Integer>();
-    // Fixed: previously a plain boolean field, which on Folia (real multi-threading)
-    // caused a visibility race between processQueue() (region thread) and the
-    // async callback that resets the flag in executeDuoTeleport().
     private final AtomicBoolean processing = new AtomicBoolean(false);
     private long lastTeleportTime = 0L;
 
@@ -397,11 +394,7 @@ public class QueueManager {
             if (!this.configManager.isBossBarEnabled() || (bar = this.bossBars.get(qp.getUuid())) == null) continue;
             String title = this.configManager.getBossBarTitle().replace("{count}", String.valueOf(worldCount)).replace("{need}", String.valueOf(need)).replace("{world}", qp.getWorldName()).replace("{position}", String.valueOf(pos)).replace("{total}", String.valueOf(total));
             bar.setTitle(ChatUtil.color(title));
-            // Fixed: require == 0 would yield Infinity, which BossBar.setProgress rejects.
-            // ConfigManager.load() now clamps require >= 1, but guard anyway.
-            double progress = require > 0
-                    ? Math.max(0.1, Math.min(1.0, (double) worldCount / (double) require))
-                    : 0.1;
+            double progress = require > 0 ? Math.max(0.1, Math.min(1.0, (double)worldCount / (double)require)) : 0.1;
             bar.setProgress(progress);
         }
     }

@@ -88,18 +88,10 @@ public final class CompatibilityUtil {
         int javaMajor = CompatibilityUtil.getJavaMajorVersion();
         String mcVer = CompatibilityUtil.getMinecraftVersion();
         String serverType = CompatibilityUtil.getServerType();
-        // Trimmed to a single summary line. Removed ASCII-art banners and author
-        // promotion that were noise on production server consoles.
         String scheduler = serverType.equals("Folia") ? "FoliaScheduler" : "PaperScheduler";
-        Bukkit.getConsoleSender().sendMessage(
-                "\u00a78[\u00a7bRynixRtpq\u00a78] \u00a77Java " + javaVer
-                        + " \u00a78|\u00a77 MC " + mcVer
-                        + " \u00a78|\u00a77 Server: " + serverType
-                        + " \u00a78|\u00a7a using " + scheduler);
+        Bukkit.getConsoleSender().sendMessage("\u00a78[\u00a7bRynixRtpq\u00a78] \u00a77Java " + javaVer + " \u00a78|\u00a77 MC " + mcVer + " \u00a78|\u00a77 Server: " + serverType + " \u00a78|\u00a7a using " + scheduler);
         if (javaMajor < 21) {
-            Bukkit.getConsoleSender().sendMessage(
-                    "\u00a78[\u00a7bRynixRtpq\u00a78] \u00a7eJava " + javaMajor
-                            + " is legacy-supported but Java 21+ is recommended.");
+            Bukkit.getConsoleSender().sendMessage("\u00a78[\u00a7bRynixRtpq\u00a78] \u00a7eJava " + javaMajor + " is legacy-supported but Java 21+ is recommended.");
         }
     }
 

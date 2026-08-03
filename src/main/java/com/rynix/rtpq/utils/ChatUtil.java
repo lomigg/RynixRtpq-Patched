@@ -56,7 +56,7 @@ public final class ChatUtil {
                 Object craftPlayer = player.getClass().getMethod("spigot", new Class[0]).invoke((Object)player, new Object[0]);
                 Class<?> chatMessageType = Class.forName("net.md_5.bungee.api.ChatMessageType");
                 Class<?> textComponent = Class.forName("net.md_5.bungee.api.chat.TextComponent");
-                Object[] types = chatMessageType.getEnumConstants();
+                ?[] types = chatMessageType.getEnumConstants();
                 Object actionBar = types.length > 1 ? types[1] : types[0];
                 Method sendMethod = craftPlayer.getClass().getMethod("sendMessage", chatMessageType, Class.forName("net.md_5.bungee.api.chat.BaseComponent"));
                 Object component = textComponent.getConstructor(String.class).newInstance(ChatUtil.color(message));

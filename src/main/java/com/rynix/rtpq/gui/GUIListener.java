@@ -195,11 +195,9 @@ implements Listener {
                     try {
                         UUID uuid = UUID.fromString(stripped);
                         target = Bukkit.getPlayer((UUID)uuid);
-                        if (target == null) continue;
-                        break;
+                        if (target != null) break;
                     }
-                    catch (Exception exception) {
-                    }
+                    catch (Exception exception) {}
                 }
             }
             if (target == null) {

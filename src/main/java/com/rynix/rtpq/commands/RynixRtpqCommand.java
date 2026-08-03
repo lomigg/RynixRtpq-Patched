@@ -111,7 +111,7 @@ TabCompleter {
 
     private void sendStats(CommandSender sender) {
         ChatUtil.sendRaw(sender, "&8&m\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501");
-        ChatUtil.sendRaw(sender, "&b&lRynixRtpq &8v2.1.1");
+        ChatUtil.sendRaw(sender, "&b&lRynixRtpq &d&lRTPQ &8v2.1.2");
         ChatUtil.sendRaw(sender, "&7Config b\u1ea1n g\u1eedi \u0111\u00e3 c\u00f3 GUI s\u1eb5n");
         ChatUtil.sendRaw(sender, "&e/rtpq &7v\u00e0 &e/rtpqueue &7\u0111\u1ec1u m\u1edf GUI");
         ChatUtil.sendRaw(sender, "&7Click trong GUI \u0111\u1ec3 Join/Leave/World/Invite");
@@ -122,7 +122,7 @@ TabCompleter {
 
     private void sendHelp(CommandSender sender) {
         ChatUtil.sendRaw(sender, "&8&m\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501");
-        ChatUtil.sendRaw(sender, "\u00a7b  RynixRtpq v2.1.1 - GUI Mode");
+        ChatUtil.sendRaw(sender, "\u00a7b  RynixRtpq v2.1.2 - GUI Mode");
         ChatUtil.sendRaw(sender, "\u00a77  Config c\u00f3 GUI s\u1eb5n, rtpq rtpqueue m\u1edf GUI");
         ChatUtil.sendRaw(sender, "&8&m\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501");
         ChatUtil.sendRaw(sender, "&e/rtpq &7- M\u1edf GUI RTPQ Queue (ch\u00ednh)");
